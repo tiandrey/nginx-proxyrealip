@@ -1,0 +1,60 @@
+<svg xmlns="http://www.w3.org/2000/svg" xmlns:xlink="http://www.w3.org/1999/xlink" width="1024" height="1536" viewBox="0 0 1024 1536" role="img" aria-labelledby="title desc">
+  <title id="title">How nginx recovers the client IP</title>
+  <desc id="desc">The CDN sets X-Real-IP. The TCP load balancer forwards the request and sends the CDN address using PROXY protocol. In nginx, proxyrealip sets the CDN address before realip restores the client address.</desc>
+  <defs>
+    <path id="arrow" d="M0 0v42m-12-12 12 12 12-12" fill="none" stroke="#16212e" stroke-width="5" stroke-linecap="round" stroke-linejoin="round"/>
+    <style>
+      text { font-family: Arial, sans-serif; fill: #142133; }
+      .heading { font-weight: bold; font-size: 42px; }
+      .ip { font-size: 34px; }
+      .label { font-size: 28px; }
+      .step { font-size: 29px; font-weight: bold; }
+      .value { font-family: monospace; font-size: 30px; }
+      .card { fill: white; stroke: #b7c3cf; stroke-width: 2; }
+    </style>
+  </defs>
+  <rect width="1024" height="1536" fill="white"/>
+
+  <g text-anchor="middle">
+    <rect x="284" y="32" width="456" height="150" rx="30" fill="#edf4fa" stroke="#203248" stroke-width="3"/>
+    <text x="512" y="96" class="heading">Client</text>
+    <text x="512" y="145" class="ip">(203.0.113.42)</text>
+    <use xlink:href="#arrow" x="512" y="188"/>
+
+    <rect x="195" y="246" width="634" height="275" rx="30" fill="#fff3e4" stroke="#e57d16" stroke-width="3"/>
+    <text x="512" y="310" class="heading">CDN (e.g. Cloudflare)</text>
+    <text x="512" y="357" class="ip">(198.51.100.20)</text>
+    <rect x="229" y="384" width="566" height="114" rx="18" class="card"/>
+    <text x="512" y="423" class="label">Sets HTTP header</text>
+    <text x="512" y="471" class="value">X-Real-IP: 203.0.113.42</text>
+    <use xlink:href="#arrow" x="512" y="527"/>
+  </g>
+
+  <rect x="96" y="587" width="832" height="937" rx="60" fill="#e5f4fc" stroke="#17639a" stroke-width="4"/>
+  <text x="512" y="654" text-anchor="middle" class="heading">Origin</text>
+
+  <rect x="137" y="691" width="750" height="234" rx="24" fill="#efeffb" stroke="#514992" stroke-width="3"/>
+  <text x="512" y="744" text-anchor="middle" font-size="37" font-weight="bold">TCP load balancer (e.g. HAProxy)</text>
+  <text x="512" y="790" text-anchor="middle" class="ip">(192.0.2.10)</text>
+  <rect x="156" y="809" width="712" height="97" rx="16" class="card"/>
+  <text x="177" y="848" class="label">Forwards HTTP unchanged, including X-Real-IP</text>
+  <text x="177" y="887" class="label">PROXY protocol source IP: 198.51.100.20</text>
+  <use xlink:href="#arrow" x="512" y="931"/>
+
+  <rect x="133" y="984" width="758" height="514" rx="35" fill="#e4f8e8" stroke="#21783d" stroke-width="3"/>
+  <text x="512" y="1042" text-anchor="middle" class="heading">nginx</text>
+
+  <rect x="169" y="1070" width="686" height="103" rx="19" class="card"/>
+  <text x="197" y="1107" class="step">TCP peer</text>
+  <text x="218" y="1150" class="value">$remote_addr = 192.0.2.10</text>
+  <use xlink:href="#arrow" transform="translate(512 1176) scale(.75)"/>
+
+  <rect x="169" y="1213" width="686" height="107" rx="19" class="card"/>
+  <text x="197" y="1252" class="step">1. proxyrealip reads PROXY protocol</text>
+  <text x="218" y="1295" class="value">$remote_addr = 198.51.100.20</text>
+  <use xlink:href="#arrow" transform="translate(512 1323) scale(.75)"/>
+
+  <rect x="169" y="1361" width="686" height="107" rx="19" class="card"/>
+  <text x="197" y="1400" class="step">2. realip reads X-Real-IP</text>
+  <text x="218" y="1443" class="value">$remote_addr = 203.0.113.42</text>
+</svg>
